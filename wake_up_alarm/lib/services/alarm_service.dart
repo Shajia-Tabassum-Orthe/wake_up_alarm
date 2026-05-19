@@ -30,10 +30,10 @@ class AlarmService {
       vibrate: true,
       fadeDuration: 3.0,
       notificationSettings: NotificationSettings(
-        title: '🚨 Wake Up!',
-        body: 'Alarm বন্ধ করতে Puzzle solve করো!',
-        stopButton: 'Stop',
-      ),
+  title: '🚨 Wake Up!',
+  body: 'Solve the puzzle to stop the alarm!',
+  stopButton: null,
+),
     );
 
     await Alarm.set(alarmSettings: alarmSettings);

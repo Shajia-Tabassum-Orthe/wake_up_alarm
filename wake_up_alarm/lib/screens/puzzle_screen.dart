@@ -31,21 +31,15 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     "🎯 Focus! Solve it and start your day!",
     "🚀 Your future self will thank you!",
     "😤 No excuses! Solve the puzzle!",
-    "🌅 Great things happen to those who wake up!",
-    "💡 A sharp mind starts with waking up on time!",
   ];
-
-  String get _randomMotivation {
-    final rand = Random();
-    return _motivationalMessages[rand.nextInt(_motivationalMessages.length)];
-  }
 
   late String _currentMotivation;
 
   @override
   void initState() {
     super.initState();
-    _currentMotivation = _randomMotivation;
+    _currentMotivation =
+      _motivationalMessages[Random().nextInt(_motivationalMessages.length)];
     _generatePuzzle();
   }
 
@@ -84,15 +78,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       if (!_options.contains(fake)) _options.add(fake);
     }
     _options.shuffle();
-
     setState(() => _message = '');
   }
 
   Future<void> _increaseVolume() async {
     if (widget.alarmId == 0) return;
     _volume = (_volume + 0.15).clamp(0.0, 1.0);
-
-    // Alarm restart with higher volume
     final alarmSettings = AlarmSettings(
       id: widget.alarmId,
       dateTime: DateTime.now().add(Duration(seconds: 1)),
@@ -112,9 +103,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   void _checkAnswer(int answer) async {
     if (answer == _correctAnswer) {
-      if (widget.alarmId != 0) {
-        await Alarm.stop(widget.alarmId);
-      }
+      if (widget.alarmId != 0) await Alarm.stop(widget.alarmId);
       await StreakService.recordWakeUp();
       setState(() {
         _solved = true;
@@ -126,7 +115,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _totalAttempts++;
       await _increaseVolume();
       setState(() {
-        _currentMotivation = _randomMotivation;
+        _currentMotivation = _motivationalMessages[
+          Random().nextInt(_motivationalMessages.length)];
         _message = '❌ Wrong! New puzzle! (Attempt $_totalAttempts)';
       });
       await Future.delayed(Duration(milliseconds: 300));
@@ -136,9 +126,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   Color get _difficultyColor {
     switch (widget.difficulty) {
-      case 'easy': return Colors.green;
-      case 'hard': return Colors.red;
-      default: return Colors.orange;
+      case 'easy': return Color(0xFF69F0AE);
+      case 'hard': return Color(0xFFFF6B6B);
+      default: return Color(0xFFFFB347);
     }
   }
 
@@ -150,159 +140,234 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     }
   }
 
+  final List<Color> _optionColors = [
+    Color(0xFF6C63FF),
+    Color(0xFF00BFA5),
+    Color(0xFFFF6B6B),
+    Color(0xFFFFB347),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async => widget.alarmId == 0,
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: Color(0xFFF8F9FF),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(24),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(height: 20),
-
-                Text(
-                  '🧠 Solve the Puzzle!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 8),
-
-                // Difficulty Badge
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _difficultyColor.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _difficultyColor),
-                  ),
-                  child: Text(
-                    _difficultyLabel,
-                    style: TextStyle(
-                      color: _difficultyColor,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
                 SizedBox(height: 10),
 
-                // Warning
-                Text(
-                  widget.alarmId != 0
-                      ? '⚠️ Solve to turn off the alarm!'
-                      : 'Test your puzzle skills',
-                  style: TextStyle(color: Colors.red, fontSize: 14),
-                  textAlign: TextAlign.center,
+                // Title
+                Text('🧠 Solve the Puzzle!',
+                  style: TextStyle(
+                    color: Color(0xFF1A1A2E),
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  )),
+                SizedBox(height: 12),
+
+                // Difficulty + Warning row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: _difficultyColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: _difficultyColor.withOpacity(0.5)),
+                      ),
+                      child: Text(_difficultyLabel,
+                        style: TextStyle(
+                          color: _difficultyColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        )),
+                    ),
+                    if (widget.alarmId != 0) ...[
+                      SizedBox(width: 10),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Color(0xFFFF6B6B).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Color(0xFFFF6B6B).withOpacity(0.4)),
+                        ),
+                        child: Text('⚠️ Solve to stop!',
+                          style: TextStyle(
+                            color: Color(0xFFFF6B6B),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          )),
+                      ),
+                    ],
+                  ],
                 ),
-                SizedBox(height: 20),
+                SizedBox(height: 16),
 
                 // Motivational Message
                 Container(
                   width: double.infinity,
-                  padding: EdgeInsets.all(14),
+                  padding: EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.deepPurple.shade900.withOpacity(0.5),
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: Colors.deepPurple.shade700),
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF6C63FF), Color(0xFF9C88FF)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xFF6C63FF).withOpacity(0.3),
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Text(
                     _currentMotivation,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
+                      color: Colors.white,
+                      fontSize: 14,
                       fontStyle: FontStyle.italic,
+                      height: 1.4,
                     ),
                   ),
                 ),
-                SizedBox(height: 20),
+                SizedBox(height: 16),
 
-                // Volume Warning
+                // Volume warning
                 if (_totalAttempts > 0)
                   Container(
-                    padding: EdgeInsets.all(10),
+                    padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade900.withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.red.shade700),
+                      color: Color(0xFFFF6B6B).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Color(0xFFFF6B6B).withOpacity(0.3)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.volume_up, color: Colors.red, size: 18),
+                        Icon(Icons.volume_up,
+                          color: Color(0xFFFF6B6B), size: 18),
                         SizedBox(width: 8),
                         Text(
                           'Volume increased! Attempts: $_totalAttempts',
-                          style: TextStyle(color: Colors.red, fontSize: 13),
-                        ),
+                          style: TextStyle(
+                            color: Color(0xFFFF6B6B),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          )),
                       ],
                     ),
                   ),
-                SizedBox(height: 20),
+                SizedBox(height: 16),
 
                 // Puzzle Card
                 Container(
-                  padding: EdgeInsets.all(30),
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: 32),
                   decoration: BoxDecoration(
-                    color: Colors.deepPurple,
-                    borderRadius: BorderRadius.circular(20),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 16,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    '$_num1 $_operator $_num2 = ?',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  child: Column(
+                    children: [
+                      Text('$_num1 $_operator $_num2 = ?',
+                        style: TextStyle(
+                          color: Color(0xFF1A1A2E),
+                          fontSize: 48,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -1,
+                        )),
+                      Text('Choose the correct answer',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 13,
+                        )),
+                    ],
                   ),
                 ),
-                SizedBox(height: 30),
+                SizedBox(height: 20),
 
-                // Options
+                // Options Grid
                 GridView.count(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   crossAxisCount: 2,
-                  crossAxisSpacing: 15,
-                  mainAxisSpacing: 15,
-                  childAspectRatio: 2.5,
-                  children: _options.map((opt) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.deepPurple.shade800,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 2.2,
+                  children: List.generate(_options.length, (index) {
+                    final color = _optionColors[index];
+                    return GestureDetector(
+                      onTap: _solved
+                        ? null
+                        : () => _checkAnswer(_options[index]),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: color.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: color.withOpacity(0.4), width: 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: color.withOpacity(0.15),
+                              blurRadius: 8,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
                         ),
-                      ),
-                      onPressed: _solved ? null : () => _checkAnswer(opt),
-                      child: Text(
-                        '$opt',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                        child: Center(
+                          child: Text('${_options[index]}',
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                            )),
                         ),
                       ),
                     );
-                  }).toList(),
+                  }),
                 ),
                 SizedBox(height: 20),
 
                 // Message
                 if (_message.isNotEmpty)
-                  Text(
-                    _message,
-                    style: TextStyle(
-                      color: _message.contains('✅') ? Colors.green : Colors.red,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: _message.contains('✅')
+                        ? Color(0xFF69F0AE).withOpacity(0.15)
+                        : Color(0xFFFF6B6B).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
                     ),
+                    child: Text(
+                      _message,
+                      style: TextStyle(
+                        color: _message.contains('✅')
+                          ? Color(0xFF00BFA5)
+                          : Color(0xFFFF6B6B),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      )),
                   ),
                 SizedBox(height: 20),
               ],
